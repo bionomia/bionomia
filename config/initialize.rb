@@ -28,7 +28,6 @@ module Sinatra
                                      secure: secure,
                                      same_site: :lax
           app.use Rack::Protection::AuthenticityToken
-          app.use Sinatra::Bionomia::SidekiqSecurity
 
           app.use OmniAuth::Builder do
             provider :orcid, Settings.orcid.key, Settings.orcid.secret,
