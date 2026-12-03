@@ -13,6 +13,15 @@ module Bionomia
       "Zürich Herbaria collector ID": "P10168"
     }
 
+    LOOKUP_PROPERTIES = {
+      viaf: "P214",
+      ipni: "P586",
+      bhl: "P4081",
+      zoobank: "P2006",
+      isni: "P213",
+      congress: "P244"
+    }
+
     def initialize
       headers = { 'User-Agent' => 'Bionomia/1.0 (https://bionomia.net)' }
       @sparql = SPARQL::Client.new("https://query.wikidata.org/sparql", headers: headers, read_timeout: 240, keep_alive: 240)
@@ -596,7 +605,7 @@ module Bionomia
 
     def wiki_user_by_orcid(orcid)
       data = {}
-      wikicode = @sparql.query(wikidata_by_orcid_query(orcid)).first[:qid].value rescue nil
+      wikicode = Wikidata::Item.find_by_property_value("P496", orcid)
       if wikicode
         wiki_user = Wikidata::Item.find_by_id(wikicode)
         data[:qid] = wikicode
@@ -624,11 +633,7 @@ module Bionomia
     end
 
     def wiki_by_property(property, identifier)
-      data = {}
-      @sparql.query(wikidata_by_property_query(property, identifier)).each_solution do |solution|
-        data[:wikidata] = solution.to_h[:item].to_s.match(/Q[0-9]{1,}/).to_s
-      end
-      data
+      Wikidata::Item.find_by_property_value(LOOKUP_PROPERTIES[property.to_sym], identifier)
     end
 
     def existing_wikicodes
