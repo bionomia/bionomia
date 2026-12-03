@@ -6,5 +6,6 @@
       %a{class: "text-nowrap nav-link#{locals[:active_tab] == "organization-past" ? " active" : nil}", href: url("/organization/#{@organization.identifier}/past")}= I18n.t('organization.previous')
     %li.nav-item
       %a{class: "text-nowrap nav-link#{locals[:active_tab] == "organization-metrics" ? " active" : nil}", href: url("/organization/#{@organization.identifier}/metrics")}= I18n.t('organization.metrics')
+  /  
     %li.nav-item
       %a{class: "text-nowrap nav-link#{locals[:active_tab] == "organization-articles" ? " active" : nil}", href: url("/organization/#{@organization.identifier}/citations")}= I18n.t('organization.science_enabled')

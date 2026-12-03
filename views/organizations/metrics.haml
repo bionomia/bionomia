@@ -21,17 +21,17 @@
       .alert.alert-info.tiny-margins{role: "alert"}= I18n.t('organization.no_metric_alert', org_name: @organization.name)
     - else
       .alert.alert-info.tiny-margins{role: "alert"}= I18n.t('organization.metric_alert', org_name: @organization.name)
-
       .dropdown
-        %button.btn.btn-info.btn-secondary.dropdown-toggle{type:"button", id:"dropdownMenuButton", "data-toggle":"dropdown", "aria-haspopup":"true", "aria-expanded":"false"}
-          - if Organization::METRICS_YEAR_RANGE.to_a.include?(@year.to_i)
-            #{@year}
-          - else
-            = I18n.t('organization.all_years')
-        .dropdown-menu{"aria-labelledby":"dropdownMenuButton"}
-          %a.dropdown-item{href:"?year="} All years
-          - Organization::METRICS_YEAR_RANGE.reverse_each do |y|
-            %a.dropdown-item{href:"?year=#{y}"} #{y}
+        /
+          %button.btn.btn-info.btn-secondary.dropdown-toggle{type:"button", id:"dropdownMenuButton", "data-toggle":"dropdown", "aria-haspopup":"true", "aria-expanded":"false"}
+            - if Organization::METRICS_YEAR_RANGE.to_a.include?(@year.to_i)
+              #{@year}
+            - else
+              = I18n.t('organization.all_years')
+          .dropdown-menu{"aria-labelledby":"dropdownMenuButton"}
+            %a.dropdown-item{href:"?year="} All years
+            - Organization::METRICS_YEAR_RANGE.reverse_each do |y|
+              %a.dropdown-item{href:"?year=#{y}"} #{y}
 
         - if @others_recorded.empty? && @others_identified.empty?
           .alert.alert-warning.tiny-margins{role: "alert"}= I18n.t('organization.none_collected_alert', year: @year)

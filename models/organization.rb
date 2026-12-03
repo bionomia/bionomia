@@ -97,33 +97,75 @@ class Organization < ActiveRecord::Base
 
   def others_specimens(type = "recorded")
     date_field = type == "recorded" ? "eventDate_processed_year" : "dateIdentified_processed_year"
-    start_year = user_organizations.minimum(:start_year) || 1600
+    actions = if type == "recorded"
+      ["recorded", "recorded,identified", "identified,recorded"]
+    else
+      ["identified", "recorded,identified", "identified,recorded"]
+    end
 
-    Occurrence.joins(:user_occurrences)
-      .joins("INNER JOIN user_organizations ON user_organizations.user_id = user_occurrences.user_id")
+    query = UserOrganization
+      .joins(
+        "INNER JOIN user_occurrences
+        ON user_occurrences.user_id = user_organizations.user_id"
+      )
+      .joins(
+        "INNER JOIN occurrences
+        ON occurrences.gbifID = user_occurrences.occurrence_id"
+      )
       .where(user_organizations: { organization_id: id })
-      .where("( user_organizations.end_year IS NULL AND occurrences.#{date_field} >= user_organizations.start_year) OR ( user_organizations.end_year IS NOT NULL AND user_organizations.start_year IS NOT NULL AND occurrences.#{date_field} >= user_organizations.start_year AND occurrences.#{date_field} <= user_organizations.end_year )")
-      .where("user_occurrences.action LIKE ?", "%#{type}%")
+      .where(user_occurrences: { action: actions })
       .where.not(occurrences: { institutionCode: nil })
-      .where("occurrences.institutionCode NOT IN (?)", institution_codes)
-      .where("occurrences.#{date_field} >= #{start_year}")
-      .unscope(:order)
-      .pluck(:institutionCode).tally
+      .where("user_organizations.start_year IS NOT NULL")
+      .where(
+        "occurrences.#{date_field} >= user_organizations.start_year
+        AND (
+          user_organizations.end_year IS NULL
+          OR occurrences.#{date_field} <= user_organizations.end_year
+        )"
+      )
+
+    query = query.where.not(
+      occurrences: { institutionCode: institution_codes }
+    ) if institution_codes.present?
+
+    query.group("occurrences.institutionCode")
+        .count("user_occurrences.id")
   end
 
   def others_specimens_by_year(type = "recorded", year = DateTime.now.year)
     date_field = type == "recorded" ? "eventDate_processed_year" : "dateIdentified_processed_year"
+    actions = if type == "recorded"
+      ["recorded", "recorded,identified", "identified,recorded"]
+    else
+      ["identified", "recorded,identified", "identified,recorded"]
+    end
 
-    Occurrence.joins(:user_occurrences)
-      .joins("INNER JOIN user_organizations ON user_organizations.user_id = user_occurrences.user_id")
+    query = UserOrganization
+      .joins(
+        "INNER JOIN user_occurrences
+        ON user_occurrences.user_id = user_organizations.user_id"
+      )
+      .joins(
+        "INNER JOIN occurrences
+        ON occurrences.gbifID = user_occurrences.occurrence_id"
+      )
       .where(user_organizations: { organization_id: id })
-      .where("( user_organizations.end_year IS NULL AND user_organizations.start_year <= ? ) OR ( user_organizations.start_year <= ? AND user_organizations.end_year >= ? )", year, year, year)
-      .where("occurrences.#{date_field} = ?", year)
-      .where("user_occurrences.action LIKE ?", "%#{type}%")
+      .where(user_occurrences: { action: actions })
       .where.not(occurrences: { institutionCode: nil })
-      .where("occurrences.institutionCode NOT IN (?)", institution_codes)
-      .unscope(:order)
-      .pluck(:institutionCode).tally
+      .where("user_organizations.start_year <= ?", year)
+      .where(
+        "user_organizations.end_year IS NULL
+        OR user_organizations.end_year >= ?",
+        year
+      )
+      .where("occurrences.#{date_field} = ?", year)
+
+    query = query.where.not(
+      occurrences: { institutionCode: institution_codes }
+    ) if institution_codes.present?
+
+    query.group("occurrences.institutionCode")
+        .count("user_occurrences.id")
   end
 
   def articles
