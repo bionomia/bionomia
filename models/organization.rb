@@ -128,8 +128,7 @@ class Organization < ActiveRecord::Base
       occurrences: { institutionCode: institution_codes }
     ) if institution_codes.present?
 
-    query.group("occurrences.institutionCode")
-        .count("user_occurrences.id")
+    query.unscope(:order).pluck(:institutionCode).tally
   end
 
   def others_specimens_by_year(type = "recorded", year = DateTime.now.year)
@@ -164,8 +163,7 @@ class Organization < ActiveRecord::Base
       occurrences: { institutionCode: institution_codes }
     ) if institution_codes.present?
 
-    query.group("occurrences.institutionCode")
-        .count("user_occurrences.id")
+    query.unscope(:order).pluck(:institutionCode).tally
   end
 
   def articles

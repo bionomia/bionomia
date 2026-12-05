@@ -57,13 +57,17 @@ module Sinatra
 
               if Organization::METRICS_YEAR_RANGE.to_a.include?(@year.to_i)
                 @others_recorded = @organization.others_specimens_by_year("recorded", @year)
+                                                .sort_by { |_, count| -count }.to_h
                 @others_identified = @organization.others_specimens_by_year("identified", @year)
+                                                  .sort_by { |_, count| -count }.to_h
               else
                 @others_recorded = cache_block("organization-#{@organization.id}-recorded") { 
                   @organization.others_specimens("recorded")
+                               .sort_by { |_, count| -count }.to_h
                   } 
                 @others_identified = cache_block("organization-#{@organization.id}-identified") {
                   @organization.others_specimens("identified")
+                               .sort_by { |_, count| -count }.to_h
                   }
               end
               haml :'organizations/metrics', locals: locals
