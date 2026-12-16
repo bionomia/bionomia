@@ -232,7 +232,7 @@ result.select("agent", "gbifIDsRecordedBy", "gbifIDsIdentifiedBy", "parsed").
 // ALTER TABLE `occurrences` DROP KEY `index_occurrences_on_datasetKey_occurrenceID`, DROP KEY `country_code_idx`, DROP KEY `eventDate_processed_idx`, DROP KEY `dateIdentified_processed_idx`;
 
 // Could use the occurrence_create.scala script instead of the following:
-occurrences.repartition(6).write.mode("append").jdbc(url, "occurrences", prop)
+occurrences.write.mode("append").jdbc(url, "occurrences", prop)
 
 // Recreate indices
 // ALTER TABLE `occurrences` ADD KEY `index_occurrences_on_datasetKey_occurrenceID` (`datasetKey`, `occurrenceID`(36)), ADD KEY `country_code_idx` (`countryCode`), ADD KEY `eventDate_processed_idx` (`typeStatus`(50),`eventDate_processed_month`,`eventDate_processed_day`,`eventDate_processed_year`), ADD KEY `dateIdentified_processed_idx` (`dateIdentified_processed_month`,`dateIdentified_processed_day`,`dateIdentified_processed_year`);
